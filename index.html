@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hydraulic lift: Pascal's law in 3D</title>
+<meta name="claude:search" content="Interactive Class 11 NCERT physics lesson on the hydraulic lift and Pascal's law. Rotate a 3D model, change force, piston radii and load, watch a car rise, then solve three numericals with step-by-step solutions. Dark, colourful classroom page.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1026;--card:#141c3f;--line:#2c3870;--ink:#eef2ff;--mute:#aab4dc;--f1:#ff6b8b;--f2:#3ee6a0;--p:#ffd166;--fluid:#3fc6ff;--disp:'Orbitron','Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 10% 0,#25306b,transparent),radial-gradient(800px 500px at 100% 20%,#3a1b58,transparent),var(--bg);color:var(--ink);font:15px/1.6 Poppins,'Segoe UI',sans-serif;padding:16px}
+h1,h2,h3{font-family:var(--disp);line-height:1.3;margin:0 0 8px;text-wrap:balance}
+button{font:600 14px Poppins,'Segoe UI',sans-serif;color:var(--ink);background:#222d63;border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--fluid)}button:focus-visible,input:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+button.on{background:linear-gradient(90deg,#0a84c6,#7a4dff);border-color:transparent}
+.wrap{max-width:1280px;margin:auto}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<style>
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}
+h1{font-size:clamp(22px,3.4vw,34px);background:linear-gradient(90deg,var(--fluid),var(--f2),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute)}.credit{font:600 14px var(--disp);color:#1b1230;background:linear-gradient(90deg,var(--p),#ff9f68);padding:8px 14px;border-radius:30px}
+nav{margin-bottom:12px}nav button{font-size:15px;padding:10px 20px}
+</style>
+<header>
+<div><h1>Hydraulic Lift: Pascal's Law at Work</h1><div class="sub">Class 11 Physics · NCERT Mechanical Properties of Fluids · §9.2.4 Hydraulic Machines</div></div>
+<div class="credit">Created by Hrishikesh M (PGT Physics)</div>
+</header>
+<nav class="row"><button id="t1" class="on">3D simulation</button><button id="t2">Numerical problems</button></nav>
+
+<main id="sim">
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 30%,#1d2a63,#0a0f24)}
+#cv{display:block;width:100%;height:clamp(380px,66vh,640px);touch-action:none;cursor:grab}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 12px 0;font-size:12px;font-weight:600}.key span{color:var(--k)}
+.views{position:absolute;left:10px;top:10px}.views button{padding:4px 10px;font-size:12px}
+.hint{position:absolute;right:10px;top:44px;font-size:11px;color:var(--mute)}
+#status{margin:10px;padding:8px 12px;border-radius:10px;font-weight:600;border:2px solid}
+label.s{display:block;margin-bottom:8px}label.s span{display:flex;justify-content:space-between}label.s b{font-variant-numeric:tabular-nums;color:var(--p)}
+input[type=range]{width:100%;accent-color:var(--fluid)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.tile{border:1px solid var(--line);border-radius:10px;padding:6px 10px;border-left:5px solid var(--c)}
+.tile small{color:var(--mute);display:block}.tile b{font:600 16px var(--disp);color:var(--c);font-variant-numeric:tabular-nums}
+</style>
+<div class="grid">
+<div class="card stage">
+<canvas id="cv" role="img" aria-label="3D hydraulic lift with a small piston, a large piston and a car"></canvas>
+<div class="views row"><button data-v="0,0.22">Front</button><button data-v="-0.55,0.38">3D view</button><button data-v="0,0.85">From above</button><button id="full">Full screen</button></div>
+<div class="hint">Drag to rotate · scroll or pinch to zoom</div>
+<div class="key"><span style="--k:#ff6b8b">↓ Small piston pushes the liquid</span><span style="--k:#ffffff">→ Path of pressure transmission</span><span style="--k:#ffd166">↔ Liquid presses the walls at right angles</span><span style="--k:#3ee6a0">↑ Liquid pushes the large piston</span></div>
+<div id="status"></div>
+</div>
+<aside class="card">
+<div class="row" style="margin-bottom:10px"><button id="push" class="on">▶ Push small piston</button><button id="reset">Reset</button></div>
+<label class="s"><span>Force on small piston F₁ <b id="vF"></b></span><input type="range" id="F" min="0" max="3000" step="5" value="1500"></label>
+<label class="s"><span>Small piston radius r₁ <b id="va"></b></span><input type="range" id="a" min="2" max="8" step="0.5" value="5"></label>
+<label class="s"><span>Large piston radius r₂ <b id="vb"></b></span><input type="range" id="b" min="10" max="30" step="1" value="15"></label>
+<label class="s"><span>Mass of car (load) m <b id="vm"></b></span><input type="range" id="m" min="500" max="3000" step="50" value="1350"></label>
+<label class="s"><span>Small piston pushed down L₁ <b id="vd"></b></span><input type="range" id="d" min="0" max="90" step="1" value="0"></label>
+<div class="row"><button id="ex">NCERT Example 9.6</button><button id="exact">Set F₁ to just lift</button></div>
+<div class="row" style="margin-top:8px"><button class="tg on" data-k="labels">Labels</button><button class="tg on" data-k="forces">Forces</button><button class="tg on" data-k="pressure">Pressure arrows</button></div>
+<div class="tiles">
+<div class="tile" style="--c:var(--p)"><small>Pressure P = F₁/A₁</small><b id="oP"></b></div>
+<div class="tile" style="--c:var(--fluid)"><small>Mechanical advantage</small><b id="oMA"></b></div>
+<div class="tile" style="--c:var(--f2)"><small>Upward force F₂</small><b id="oF2"></b></div>
+<div class="tile" style="--c:var(--f1)"><small>Weight of car mg</small><b id="oW"></b></div>
+<div class="tile" style="--c:var(--f1)"><small>Least F₁ to lift</small><b id="oReq"></b></div>
+<div class="tile" style="--c:var(--f2)"><small>Car rises L₂</small><b id="oL2"></b></div>
+</div>
+</aside>
+</div>
+
+<style>
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.eq{background:#0d1433;border-radius:10px;padding:8px 12px;margin:8px 0;border-left:4px solid var(--c,var(--fluid));overflow-wrap:anywhere}
+.eq b{font-size:17px}.eq div{color:var(--mute);font-variant-numeric:tabular-nums}
+h2{font-size:18px}#stepText{min-height:96px}
+</style>
+<div class="two">
+<section class="card"><h2>Working, step by step</h2>
+<div class="row" id="steps"></div><p id="stepText"></p>
+<p class="sub">Assumptions: liquid is incompressible; pistons are weightless and frictionless; atmospheric pressure acts on both sides and cancels; the small pressure difference ρgh due to height is neglected.</p>
+<p class="sub">Drawing note: radii and piston travel are each to scale, but use separate scales.</p>
+</section>
+<section class="card"><h2>Equations with your values</h2>
+<div class="eq" style="--c:var(--p)"><b>Pascal's law: P = F₁/A₁ = F₂/A₂</b><div id="e1"></div></div>
+<div class="eq" style="--c:var(--f2)"><b>F₂ = F₁ (A₂/A₁) = F₁ (r₂/r₁)²</b><div id="e2"></div></div>
+<div class="eq"><b>Volume conserved: A₁L₁ = A₂L₂</b><div id="e3"></div></div>
+<div class="eq" style="--c:var(--f1)"><b>No gain in work: F₁L₁ = F₂L₂</b><div id="e4"></div></div>
+</section>
+</div>
+</main>
+
+<main id="num" hidden>
+<style>
+.q{margin-bottom:12px}.q h3{font-size:16px;color:var(--p)}.q p{max-width:75ch;margin:6px 0}
+.q input{font:inherit;background:#0d1433;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 10px;width:150px}
+.sol{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}.sol li{margin-bottom:6px}.sol strong{color:var(--f2)}
+.fb{font-weight:600}
+</style>
+<p class="sub">Take g = 9.8 m s⁻². Try each problem first, check one answer, then reveal the full solution.</p>
+<article class="card q" data-ans="2500" data-unit="N">
+<h3>Problem 1 · Force multiplication</h3>
+<p>The pistons of a hydraulic lift have radii 4.0 cm and 20 cm. A force of 100 N is applied on the smaller piston. Find (a) the pressure transmitted, (b) the force on the larger piston, and (c) the maximum mass it can support.</p>
+<div class="row"><input type="number" id="q1" aria-label="Your answer for F2 in newton" placeholder="F₂ in N"><button class="chk">Check F₂</button><button class="show">Show solution</button><span class="fb" aria-live="polite"></span></div>
+<div class="sol" hidden><ol>
+<li><b>Given:</b> r₁ = 0.040 m, r₂ = 0.20 m, F₁ = 100 N.</li>
+<li>A₁ = πr₁² = π(0.040)² = 5.03 × 10⁻³ m².</li>
+<li>(a) P = F₁/A₁ = 100 / (5.03 × 10⁻³) = <strong>1.99 × 10⁴ Pa</strong>.</li>
+<li>(b) By Pascal's law, F₂ = F₁(r₂/r₁)² = 100 × (20/4.0)² = <strong>2.5 × 10³ N</strong>.</li>
+<li>(c) At the maximum load, mg = F₂, so m = 2500/9.8 = <strong>255 kg</strong>.</li>
+</ol></div>
+</article>
+<article class="card q" data-ans="367.5" data-unit="N">
+<h3>Problem 2 · Lifting a car at a service station</h3>
+<p>A car of mass 1500 kg rests on a piston of area 0.060 m². Compressed air pushes on a smaller piston of area 15 cm² connected to it through oil. Find (a) the force needed on the smaller piston and (b) the air pressure required.</p>
+<div class="row"><input type="number" id="q2" aria-label="Your answer for F1 in newton" placeholder="F₁ in N"><button class="chk">Check F₁</button><button class="show">Show solution</button><span class="fb" aria-live="polite"></span></div>
+<div class="sol" hidden><ol>
+<li><b>Given:</b> m = 1500 kg, A₂ = 0.060 m², A₁ = 15 cm² = 1.5 × 10⁻³ m².</li>
+<li>Load: F₂ = mg = 1500 × 9.8 = 1.47 × 10⁴ N.</li>
+<li>(a) F₁/A₁ = F₂/A₂, so F₁ = F₂(A₁/A₂) = 14700 × (1.5 × 10⁻³ / 0.060) = <strong>367.5 N ≈ 3.7 × 10² N</strong>.</li>
+<li>(b) P = F₁/A₁ = 367.5 / (1.5 × 10⁻³) = <strong>2.45 × 10⁵ Pa</strong>, about 2.4 times atmospheric pressure. This is the pressure above atmospheric.</li>
+</ol></div>
+</article>
+<article class="card q" data-ans="0.5" data-unit="cm">
+<h3>Problem 3 · Distance moved and work done</h3>
+<p>The diameters of the two pistons of a hydraulic lift are 2.0 cm and 16 cm. It holds a load of 640 kg. Find (a) the force needed on the smaller piston, (b) the rise of the load when the smaller piston moves down 32 cm, and (c) show that no extra work is gained.</p>
+<div class="row"><input type="number" id="q3" aria-label="Your answer for the rise in centimetre" placeholder="L₂ in cm"><button class="chk">Check L₂</button><button class="show">Show solution</button><span class="fb" aria-live="polite"></span></div>
+<div class="sol" hidden><ol>
+<li><b>Given:</b> d₁ = 2.0 cm, d₂ = 16 cm, so A₂/A₁ = (d₂/d₁)² = 8² = 64.</li>
+<li>Load: F₂ = 640 × 9.8 = 6272 N.</li>
+<li>(a) F₁ = F₂ / 64 = <strong>98 N</strong>.</li>
+<li>(b) Liquid volume is conserved: A₁L₁ = A₂L₂, so L₂ = 32/64 = <strong>0.50 cm</strong>.</li>
+<li>(c) Input work F₁L₁ = 98 × 0.32 = 31.36 J. Output work F₂L₂ = 6272 × 0.0050 = <strong>31.36 J</strong>. Force is multiplied, distance is divided, and energy is conserved.</li>
+</ol></div>
+</article>
+</main>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+const show={labels:true,forces:true,pressure:true};
+let phase=0,yaw=-0.45,pitch=0.32,zoom=1,playing=false,step=-1,W=0,H=0,last=0,S={},dirty=true;
+const sci=(v,u)=>{if(!v)return '0 '+u;if(Math.abs(v)<1e4)return (+v.toPrecision(3))+' '+u;let e=Math.floor(Math.log10(Math.abs(v))),m=(v/10**e).toFixed(2);if(m==='10.00'){m='1.00';e++}return m+' × 10'+String(e).replace(/\d/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c])+' '+u};
+
+function calc(){
+ const F=+$('F').value,r1=+$('a').value,r2=+$('b').value,m=+$('m').value;
+ const A1=Math.PI*(r1/100)**2,A2=Math.PI*(r2/100)**2,k=(r2/r1)**2,P=F/A1,F2=F*k,Wt=m*9.8,req=Wt/k;
+ const lifts=F2>=Wt*0.999;
+ if(!lifts){$('d').value=0;playing=false}
+ const L1=+$('d').value,L2=L1/k;
+ S={F,r1,r2,m,A1,A2,k,P,F2,Wt,req,lifts,L1,L2};
+ $('vF').textContent=F+' N';$('va').textContent=r1+' cm';$('vb').textContent=r2+' cm';$('vm').textContent=m+' kg';$('vd').textContent=L1.toFixed(0)+' cm';
+ $('oP').textContent=sci(P,'Pa');$('oMA').textContent=(+k.toFixed(2))+'×';$('oF2').textContent=sci(F2,'N');$('oW').textContent=sci(Wt,'N');$('oReq').textContent=sci(req,'N');$('oL2').textContent=L2.toFixed(2)+' cm';
+ $('e1').textContent=`A₁ = ${sci(A1,'m²')}, A₂ = ${sci(A2,'m²')}, P = ${F} / A₁ = ${sci(P,'Pa')}`;
+ $('e2').textContent=`F₂ = ${F} × (${r2}/${r1})² = ${sci(F2,'N')}`;
+ $('e3').textContent=`L₂ = L₁ (r₁/r₂)² = ${L1} cm × ${(1/k).toFixed(3)} = ${L2.toFixed(2)} cm`;
+ $('e4').textContent=lifts?`While slowly lifting, only F₁ = ${sci(req,'N')} is used: ${sci(req*L1/100,'J')} in = ${sci(Wt*L2/100,'J')} out`:'The car has not moved, so no work is done on it.';
+ const st=$('status'),bal=Math.abs(F2-Wt)<=Wt*0.001;
+ st.textContent=!lifts?`Car stays down: F₂ is less than mg. Apply at least ${sci(req,'N')}.`:bal?'Balanced: F₂ = mg. The car can be raised slowly.':`F₂ is greater than mg: the car can be lifted. Push the small piston.`;
+ st.style.color=st.style.borderColor=lifts?'#3ee6a0':'#ff8fa6';
+ $('push').disabled=!lifts;$('push').style.opacity=lifts?1:.45;
+ $('push').textContent=playing?'❚❚ Pause':'▶ Push small piston';
+ dirty=true;
+}
+
+/* ---- tiny 3D engine ---- */
+let cy,sy,cp,sp,sc;
+function P3(x,y,z){const X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y-3.4,Yr=Y*cp-Z*sp,D=Z*cp+Y*sp,f=26/(26-D);return [W/2+X*sc*f,H/2-Yr*sc*f,D]}
+function poly(pts,fill,stroke,lw){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1;g.stroke()}}
+const ring=(x,y,r,n=40)=>Array.from({length:n},(_,i)=>{const t=i/n*6.2832;return [x+r*Math.cos(t),y,r*Math.sin(t)]});
+const facing=a=>-Math.sin(yaw)*Math.cos(a)*cp+Math.cos(yaw)*Math.sin(a)*cp;
+function wall(x,r,y0,y1,front,col){const n=40;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,m=(a+b)/2;if((facing(m)>0)!==front)continue;
+ const q=[[a,y0],[b,y0],[b,y1],[a,y1]].map(([t,y])=>P3(x+r*Math.cos(t),y,r*Math.sin(t)));const c=col(m);poly(q,c,c,.6)}}
+const shade=(h,s,l,al=1)=>`hsla(${h},${s}%,${l}%,${al})`;
+const lit=a=>Math.cos(a-2.2);
+function disc(x,r,y0,y1,h,s,l){wall(x,r,y0,y1,true,a=>shade(h,s,l+14*lit(a)));poly(ring(x,y1,r).map(p=>P3(...p)),shade(h,s,l+18),shade(h,s,l+28))}
+function fluid(x,r,top){wall(x,r,0.05,top,false,a=>shade(197,95,45+8*lit(a),.35));wall(x,r,0.05,top,true,a=>shade(197,95,52+10*lit(a),.42));poly(ring(x,top,r).map(p=>P3(...p)),shade(195,100,65,.55))}
+function glass(x,r,h,front){wall(x,r,0,h,front,a=>shade(220,60,80,front?.07+.06*Math.abs(Math.sin(a)):.05));const t=ring(x,h,r*1.02).map(p=>P3(...p));if(front)poly(t,null,'#cfe0ff',2);poly(ring(x,0,r*1.02).map(p=>P3(...p)),null,'#8fa6e0',1.5)}
+
+function faces(list){list.map(f=>{const p=f.v.map(v=>P3(...v));let a=0;p.forEach((q,i)=>{const n=p[(i+1)%p.length];a+=q[0]*n[1]-n[0]*q[1]});return {p,a,c:f.c,z:p.reduce((s,q)=>s+q[2],0)/p.length}}).filter(f=>f.a<0).sort((a,b)=>a.z-b.z).forEach(f=>poly(f.p,f.c,'#0008',1))}
+/* prism: side profile (x,y) counter-clockwise, extruded along z */
+function prism(pr,z0,z1,cols){const n=pr.length,out=[{v:pr.map(p=>[p[0],p[1],z1]),c:cols[0]},{v:pr.map(p=>[p[0],p[1],z0]).reverse(),c:cols[0]}];
+ for(let i=0;i<n;i++){const a=pr[i],b=pr[(i+1)%n],dx=b[0]-a[0];out.push({v:[[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],[a[0],a[1],z1]],c:dx<0?cols[1]:cols[2]})}return out}
+function car(x,y,k){
+ const t=(px,py)=>[x+px*k,y+py*k],wheel=(wx,z)=>prism(Array.from({length:14},(_,i)=>t(wx+.3*Math.cos(i/14*6.2832),.3+.3*Math.sin(i/14*6.2832))),z-.11*k,z+.11*k,['#1b1d28','#2a2d3d','#14151e']);
+ const hub=(wx,z)=>poly(ring(0,0,.13*k,12).map(p=>P3(x+wx*k+p[0],y+.3*k+p[2],z)),'#cdd3e6');
+ const near=Math.cos(yaw)>=0?1:-1,zw=.66*k;
+ faces([...wheel(-.95,-zw*near),...wheel(.95,-zw*near)]);
+ faces(prism([t(-1.55,.3),t(1.55,.3),t(1.6,.72),t(1.25,.9),t(-1.5,.92)],-.65*k,.65*k,['#f0435f','#ff7a8c','#a8213f']));
+ faces(prism([t(-.95,.9),t(.75,.9),t(.3,1.42),t(-.6,1.42)],-.58*k,.58*k,['#8fdcff','#ff6b7f','#c22b49']));
+ faces([...wheel(-.95,zw*near),...wheel(.95,zw*near)]);
+ [-.95,.95].forEach(w=>hub(w,(zw+.12*k)*near));
+}
+function arrow(a,b,col,w){const p=P3(...a),q=P3(...b),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);if(L<3)return;const ux=dx/L,uy=dy/L,h=Math.min(w*3,L*.6);
+ g.strokeStyle=g.fillStyle=col;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0]-ux*h,q[1]-uy*h);g.stroke();
+ poly([[q[0],q[1]],[q[0]-ux*h-uy*h*.6,q[1]-uy*h+ux*h*.6],[q[0]-ux*h+uy*h*.6,q[1]-uy*h-ux*h*.6]],col)}
+function tag(text,pos,col,dx=0){const p=P3(...pos);g.font=`600 ${W<600?11:13}px Poppins,sans-serif`;const w=g.measureText(text).width+14;let x=Math.max(4,Math.min(W-w-4,p[0]+dx-w/2));g.fillStyle='#070b1ee0';g.fillRect(x,p[1]-11,w,22);g.strokeStyle=col;g.lineWidth=1.5;g.strokeRect(x,p[1]-11,w,22);g.fillStyle=col;g.textBaseline='middle';g.fillText(text,x+7,p[1]+1)}
+
+function draw(){
+ const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;if(!W)return;
+ if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+ g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+ cy=Math.cos(yaw);sy=Math.sin(yaw);cp=Math.cos(pitch);sp=Math.sin(pitch);sc=Math.min(W/10.5,H/9.2)*zoom;
+ for(let i=-6;i<=6;i++){[[[i,0,-4],[i,0,4]],[[-6,0,i*4/6],[6,0,i*4/6]]].forEach(l=>poly(l.map(v=>P3(...v)),null,'#6d7fd033'))}
+ const xs=-3.1,xb=1.6,rs=S.r1/18,rb=S.r2/18,ys=3.9-S.L1/30,yb=1.4+S.L2/30,top=yb+2.8;
+ const on=(...n)=>step<0||n.includes(step);
+ const pipe=()=>{faces(prism([[xs,.1],[xb,.1],[xb,.55],[xs,.55]],-.16,.16,['#35bff088','#7fdcff99','#1d7fb088']))};
+ const small=()=>{glass(xs,rs,4.6,false);fluid(xs,rs,ys);disc(xs,rs*.98,ys,ys+.28,345,75,55);disc(xs,.07,ys+.28,ys+1.5,230,20,65);disc(xs,.42,ys+1.5,ys+1.66,345,85,60);glass(xs,rs,4.6,true)};
+ const big=()=>{glass(xb,rb,3.8,false);fluid(xb,rb,yb);disc(xb,rb*.98,yb,yb+.3,155,65,45);disc(xb,rb*.45,yb+.3,top,225,18,55);glass(xb,rb,3.8,true);
+  faces(prism([[xb-1.9,top],[xb+1.9,top],[xb+1.9,top+.2],[xb-1.9,top+.2]],-.95,.95,['#8b96c4','#b9c3ee','#5d678f']));car(xb,top+.2,.82+S.m/12000)};
+ [[P3(xs,1,0)[2],small],[P3(xb,1,0)[2],big]].sort((a,b)=>a[0]-b[0]).forEach((o,i)=>{if(i===1)pipe();o[1]()});
+ if(show.pressure&&S.F>0){const L=.22+.26*Math.min(1,S.P/6e5);
+  /* 1: small piston pushes DOWN on the liquid */
+  if(on(0,1))[-.55,.55].forEach(o=>arrow([xs+o*rs,ys,0],[xs+o*rs,ys-L-.15,0],'#ff6b8b',3));
+  /* 2: pressure passed on: down, across the tube, up into the large cylinder */
+  if(on(1)){const path=[[xs,ys-.6],[xs,.32],[xb,.32],[xb,yb-.6]];let at=(phase*.9)%.65;
+   for(let n=1;n<path.length;n++){const [ax,ay]=path[n-1],[bx,by]=path[n],D=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/D,uy=(by-ay)/D;
+    for(;at<D;at+=.65){const x=ax+ux*at,y=ay+uy*at;arrow([x-ux*.14,y-uy*.14,0],[x+ux*.14,y+uy*.14,0],'#ffffff',2.5)}at-=D}
+   [[xs,rs,ys],[xb,rb,yb]].forEach(([x,r,t])=>{for(let y=.8;y<t-.45;y+=.75)[-1,1].forEach(q=>arrow([x+q*(r-Math.min(L,r*.7)),y,0],[x+q*(r+.08),y,0],'#ffd166',2.5))})}
+  /* 3: liquid pushes UP on the large piston */
+  if(on(1,2))[-.65,0,.65].forEach(o=>arrow([xb+o*rb,yb-L-.15,0],[xb+o*rb,yb,0],'#3ee6a0',3))}
+ const len=f=>.5+1.3*Math.min(1,Math.sqrt(f/30000));
+ if(show.forces){
+  if(S.F>0&&on(0,1))arrow([xs,ys+1.7+len(S.F),0],[xs,ys+1.7,0],'#ff6b8b',6);
+  if(S.F>0&&on(2,3))arrow([xb,yb-len(S.F2),rb*1.05],[xb,yb+.15,rb*1.05],'#3ee6a0',7);
+  if(on(2,3))arrow([xb-2.2,top+1.6,0],[xb-2.2,top+1.6-len(S.Wt),0],'#ff9f43',6)}
+ if(show.labels){
+  tag('F₁ = '+S.F+' N',[xs,ys+1.9+len(S.F),0],'#ff8fa6');
+  tag('Small piston, A₁',[xs,ys+.14,0],'#ff9db1',-rs*sc-70);
+  tag('Large piston, A₂',[xb,yb+.14,0],'#6bf0b8',rb*sc+72);
+  tag('F₂ = '+sci(S.F2,'N'),[xb,Math.max(.5,yb-.6),rb],'#3ee6a0');
+  tag('mg = '+sci(S.Wt,'N'),[xb-2.2,top+1.85,0],'#ffb366');
+  if(show.pressure&&S.F>0&&on(1))tag('Same pressure P passed on →',[(xs+xb)/2,-.35,0],'#8fdcff');
+  if(S.L1>0){tag('L₁ = '+S.L1.toFixed(0)+' cm',[xs,ys+.9,0],'#ffd166',-70);tag('L₂ = '+S.L2.toFixed(1)+' cm',[xb+1.7,top-.45,0],'#ffd166')}}
+}
+const still=matchMedia('(prefers-reduced-motion:reduce)'),on1=()=>step<0||step===1;
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(playing){const v=Math.min(90,+$('d').dataset.v+dt*30);$('d').dataset.v=v;$('d').value=v;if(v>=90)playing=false;calc()}
+ if(show.pressure&&S.F>0&&on1()&&!$('sim').hidden&&!still.matches){phase+=dt;dirty=true}
+ if(dirty){draw();dirty=false}requestAnimationFrame(loop)}
+
+/* ---- controls ---- */
+['F','a','b','m','d'].forEach(i=>$(i).addEventListener('input',()=>{playing=false;calc()}));
+$('push').onclick=()=>{playing=!playing;if(playing){if(+$('d').value>=90)$('d').value=0;$('d').dataset.v=$('d').value}calc()};
+$('reset').onclick=()=>{playing=false;$('d').value=0;$('F').value=1500;$('a').value=5;$('b').value=15;$('m').value=1350;step=-1;mark();yaw=-.45;pitch=.32;zoom=1;calc()};
+$('ex').onclick=()=>{playing=false;$('d').value=0;$('a').value=5;$('b').value=15;$('m').value=1350;$('F').value=1470;calc()};
+$('exact').onclick=()=>{const q=(+$('b').value/+$('a').value)**2,n=Math.ceil(+$('m').value*9.8/q/5-1e-9)*5;$('F').max=Math.max(3000,n);$('F').value=n;calc()};
+document.querySelectorAll('.tg').forEach(b=>b.onclick=()=>{show[b.dataset.k]=b.classList.toggle('on');dirty=true});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{[yaw,pitch]=b.dataset.v.split(',').map(Number);zoom=1;dirty=true});
+$('full').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():cv.parentElement.requestFullscreen();p&&p.catch(()=>{})}catch(e){}};
+const pts=new Map();let pinch=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=0};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size===2){const [a,b]=[...pts.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.max(.6,Math.min(2,zoom*n/pinch));pinch=n}
+ else{yaw=Math.max(-1.2,Math.min(1.2,yaw+(e.clientX-o[0])*.008));pitch=Math.max(.05,Math.min(.9,pitch+(e.clientY-o[1])*.006))}dirty=true};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2,zoom*(e.deltaY<0?1.08:.93)));dirty=true},{passive:false});
+new ResizeObserver(()=>dirty=true).observe(cv);
+
+const STEPS=[['1. Push','A force F₁ pushes the small piston (area A₁) downward. The piston pushes down on the liquid and creates a pressure P = F₁/A₁ (red arrows).'],
+['2. Transmit','Pascal\'s law: a pressure change applied to an enclosed fluid is transmitted undiminished and equally in all directions. The same P is passed down the small cylinder, along the tube and into the large cylinder (white arrows). Pressure has no single direction: the liquid presses every surface at right angles (yellow arrows). The moving arrows show the path only; in a real lift the pressure is passed on almost instantly.'],
+['3. Multiply','At the large piston the liquid pushes upward (green arrows). P acts on the larger area A₂, giving an upward force F₂ = PA₂ = F₁A₂/A₁. Since A₂ > A₁, F₂ > F₁. The factor A₂/A₁ is the mechanical advantage.'],
+['4. Lift','If F₂ can balance mg, the car can be raised. The liquid leaving the small cylinder enters the large one, so A₁L₁ = A₂L₂. The car moves a smaller distance than the small piston.']];
+function mark(){[...$('steps').children].forEach((b,i)=>b.classList.toggle('on',i===step));$('stepText').textContent=step<0?'Choose a step to highlight it on the model. Choose it again to show everything.':STEPS[step][1];dirty=true}
+STEPS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s[0];b.onclick=()=>{step=step===i?-1:i;mark()};$('steps').append(b)});
+
+function tab(n){$('sim').hidden=n!==1;$('num').hidden=n!==2;$('t1').classList.toggle('on',n===1);$('t2').classList.toggle('on',n===2);playing=false;calc()}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+document.querySelectorAll('.q').forEach(q=>{const fb=q.querySelector('.fb'),sol=q.querySelector('.sol'),s=q.querySelector('.show');
+ s.onclick=()=>{sol.hidden=!sol.hidden;s.textContent=sol.hidden?'Show solution':'Hide solution'};
+ q.querySelector('.chk').onclick=()=>{const v=q.querySelector('input').value,ok=v!==''&&Math.abs(v-q.dataset.ans)<=q.dataset.ans*.02;
+  fb.textContent=v===''?'Enter a value first.':ok?'✅ Correct!':'❌ Not yet. Check the units and the area ratio.';fb.style.color=ok?'#3ee6a0':'#ff8fa6'}});
+mark();calc();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
